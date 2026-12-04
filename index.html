@@ -371,6 +371,10 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 .cd{min-width:0;overflow:hidden}
 .top{flex-wrap:nowrap}.brand{flex:1 1 auto}.bt{min-width:0}.bt .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .icons{gap:6px;flex:none}.icons{gap:5px}.icons .ibtn{width:36px;height:36px}
+.brand{min-width:0}.bt h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:379px){.icons{gap:4px}.icons .ibtn{width:33px;height:33px}.icons .ibtn svg{width:19px;height:19px}}
+@media(max-width:349px){.icons .ibtn{width:30px;height:30px}.icons .ibtn svg{width:17px;height:17px}.bt h1{font-size:18px}.brand svg{width:22px;height:22px}.brand{gap:5px}}
+@media(max-width:0px){.icons{gap:4px}.icons .ibtn{width:32px;height:32px}.icons .ibtn svg{width:18px;height:18px}.bt h1{font-size:19px}.brand svg{width:24px;height:24px}.brand{gap:6px}}
 #btn-voice.on{background:var(--danger);color:#fff;border-color:var(--danger)}
 .vl{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:14px;cursor:pointer}.vl.no{color:var(--danger)}.vl small{display:block;color:var(--muted);font-size:12px}
 .tools{flex-wrap:wrap;align-items:center}
@@ -527,7 +531,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
       <button id="c-add" class="btn">Ajouter</button>
       <button id="c-media" class="btn soft" type="button" aria-label="Créer un neurone avec un fichier (photo, vidéo, PDF, document…)">+ Fichier</button>
     </div>
-    <p id="tip" class="note" hidden>Appui long sur le vide : crée un neurone libre. Appui long sur un neurone, puis sur un autre : tu les relies (seul un neurone libre peut se rattacher à un autre). Refais le même geste sur deux neurones reliés pour retirer la branche.</p>
+    <p id="tip" class="note" hidden>Appui long sur le vide : crée un neurone libre. Appui long sur un neurone, puis sur un autre : tu les relies (un neurone libre se rattache sous l’autre, et deux neurones déjà rattachés reçoivent un lien croisé). Refais le même geste sur deux neurones reliés pour retirer la branche.</p>
     <div id="actions" class="actions">
       <button id="b-done" class="btn soft">Marquer fait</button>
       <button id="b-del" class="btn danger">Corbeille</button>
@@ -1199,7 +1203,11 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
       B.links = (B.links || []).filter(function (x) { return x !== a; });
       toast('Lien retiré');
       touch(a); touch(b); heat = 1; afterChange();
-    } else toast('Ces deux neurones sont déjà rattachés : pas de lien croisé possible');
+    } else {
+      A.links = (A.links || []).concat(b); B.links = (B.links || []).concat(a);
+      touch(a); touch(b); heat = 1; afterChange();
+      toast('Lien croisé créé entre « ' + short(A.title) + ' » et « ' + short(B.title) + ' »', 'Annuler', undo);
+    }
   }
   function longPress(id, sx, sy) {
     if (!id) {
@@ -2616,12 +2624,12 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   setTimeout(checkReset, 3000);
 
   /* ---------- notifications app fermée (ntfy) ---------- */
-  var NTK = 'cerveau-ntfy', NTS = {}, ntBusy = false;
+  var NTK = 'cerveau-ntfy', NTS = {}, ntBusy = false, ntErr = '';
   try { NTS = JSON.parse(localStorage.getItem(LS + '-nt') || '{}') || {}; } catch (e) {}
   function ntTopic() { try { return (localStorage.getItem(NTK) || '').trim(); } catch (e) { return ''; } }
   function ntSave() { try { localStorage.setItem(LS + '-nt', JSON.stringify(NTS)); } catch (e) {} }
   $('nt').hidden = !!APPLINK; $('nt-topic').value = ntTopic();
-  $('nt-topic').addEventListener('change', function (e) { try { localStorage.setItem(NTK, e.target.value.trim()); } catch (x) {} ntfySync(); });
+  $('nt-topic').addEventListener('change', function (e) { var v = e.target.value.trim().replace(/^.*\//, ''); e.target.value = v; try { localStorage.setItem(NTK, v); } catch (x) {} ntfySync(); });
   $('nt-gen').addEventListener('click', function () {
     var a = new Uint8Array(10); crypto.getRandomValues(a);
     var t = 'cerveau-' + Array.prototype.map.call(a, function (b) { return (b % 36).toString(36); }).join('');
@@ -2629,15 +2637,20 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     toast('Code créé : abonne-toi à « ' + t + ' » dans l’app ntfy.');
   });
   async function ntPost(body) {
-    var ic = /^https?:/.test(location.href) ? new URL('icon-192.png', location.href).href : '';
-    var r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(Object.assign(ic ? { icon: ic } : {}, body)), keepalive: true });
-    if (!r.ok) throw new Error('ntfy');
-    return r.json();
+    var ic = /^https?:/.test(location.href) ? new URL('icon-192.png', location.href).href : '', b = Object.assign({}, body);
+    if (b.click && !/^https?:\/\//.test(b.click)) delete b.click;
+    async function go(x) {
+      var r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(x) }), j = null;
+      try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+      return j;
+    }
+    try { return await go(ic ? Object.assign({ icon: ic }, b) : b); } catch (e) { if (ic) return await go(b); throw e; }
   }
   $('nt-test').addEventListener('click', async function () {
     var t = ntTopic(); if (!t) { toast('Crée ou colle d’abord un code.'); return; }
     try { await ntPost({ topic: t, title: 'Cerveau', message: 'Test : les notifications arrivent même app fermée.', tags: ['bell'] }); toast('Test envoyé : regarde ton téléphone.'); }
-    catch (e) { toast('Envoi impossible (réseau ou service indisponible).'); }
+    catch (e) { toast('ntfy : ' + ((e && e.message) || 'envoi impossible')); }
   });
   async function ntfySync() {
     var topic = ntTopic(); if (!topic || ntBusy || APPLINK) return;
@@ -2665,7 +2678,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
         try {
           var res = await ntPost({ topic: topic, title: nn.title || 'Cerveau', message: nn.date ? whenLabel(nn) : 'Rappel', tags: ['bell'], click: linkOf(nn.id), delay: String(Math.floor(t2 / 1000)) });
           if (res && res.id) NTS[key] = res.id;
-        } catch (e) { break; }
+        } catch (e) { ntErr = (e && e.message) || 'erreur'; break; }
       }
     } finally { ntSave(); ntBusy = false; }
   }
@@ -2679,7 +2692,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   /* ---------- historique : annuler / rétablir ---------- */
   var shadow = '', undoS = [], redoS = [], histT = null, histBusy = false, dataV = 0;
   function ser() { return JSON.stringify(Array.from(nodes.values())); }
-  function histSched() { dataV++; if (histBusy) return; clearTimeout(histT); histT = setTimeout(histCommit, 700); }
+  function histSched() { dataV++; if (histBusy) return; clearTimeout(histT); histT = setTimeout(histCommit, 700); histRender(); }
   function hlab(a, b) {
     var A = new Map(JSON.parse(a).map(function (x) { return [x.id, x]; })), B = new Map(JSON.parse(b).map(function (x) { return [x.id, x]; })), add = 0, del = 0, ch = [];
     B.forEach(function (x, id) { if (!A.has(id)) add++; else if (JSON.stringify(A.get(id)) !== JSON.stringify(x)) ch.push(x); });
@@ -2696,7 +2709,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   function histFlush() { if (histT) { clearTimeout(histT); histCommit(); } }
   function undo() { histFlush(); var st = undoS.pop(); if (!st) { toast('Rien à annuler'); return; } redoS.push({ s: ser(), l: st.l }); applySnap(st.s); shadow = ser(); histRender(); toast('Annulé : ' + st.l, 'Rétablir', redo); }
   function redo() { histFlush(); var st = redoS.pop(); if (!st) { toast('Rien à rétablir'); return; } undoS.push({ s: ser(), l: st.l }); applySnap(st.s); shadow = ser(); histRender(); toast('Rétabli : ' + st.l, 'Annuler', undo); }
-  function histRender() { $('h-undo').disabled = !undoS.length; $('h-redo').disabled = !redoS.length; }
+  function histRender() { $('h-undo').disabled = !undoS.length && !histT; $('h-redo').disabled = !redoS.length; }
   function applySnap(str) {
     var nx = new Map(), diff = [], gone = [];
     JSON.parse(str).forEach(function (x) { nx.set(x.id, norm0(x)); });
@@ -3058,7 +3071,16 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     }
     notify('Cerveau', 'Test : les notifications fonctionnent.');
   });
-  $('nf-nt').addEventListener('click', function () { if (!ntTopic()) { $('nf-msg').textContent = 'Crée d’abord un code ntfy dans la fiche d’une tâche (Me notifier > Même app fermée).'; return; } $('nt-test').click(); });
+  $('nf-nt').addEventListener('click', async function () {
+    var m = $('nf-msg'), t = ntTopic();
+    if (!t) { m.textContent = 'Crée d’abord un code ntfy dans la fiche d’une tâche (Me notifier > Même app fermée).'; return; }
+    if (!/^[-_A-Za-z0-9]{1,64}$/.test(t)) { m.textContent = 'Code ntfy invalide : lettres, chiffres, - et _ uniquement.'; return; }
+    m.textContent = 'Envoi du test…';
+    try { await ntPost({ topic: t, title: 'Cerveau', message: 'Test : les notifications arrivent même app fermée.', tags: ['bell'] }); }
+    catch (e) { m.textContent = 'Échec de l’envoi à ntfy.sh : ' + ((e && e.message) || 'erreur') + '. Vérifie la connexion.'; return; }
+    ntErr = ''; await ntfySync(); var c = Object.keys(NTS).length;
+    m.textContent = 'Test envoyé sur « ' + t + ' » : abonne-toi à ce code dans l’app ntfy. ' + c + ' rappel(s) programmé(s) dans les 3 prochains jours.' + (c ? '' : ' Pour en programmer, active « Me notifier » sur une tâche ou un événement qui a une date.') + (ntErr ? ' Erreur de programmation : ' + ntErr : '');
+  });
 
 
   /* ---------- commande vocale ---------- */
