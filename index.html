@@ -348,7 +348,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 .sbr{display:flex;align-items:center;gap:8px}
 .sbr input[type=text]{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;min-height:38px;font-size:16px}
 .sbr input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
-.res{position:absolute;left:12px;right:12px;top:54px;max-height:42%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(8,10,40,.22);z-index:6;padding:4px 12px}
+.res{position:absolute;left:12px;right:12px;top:8px;max-height:42%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(8,10,40,.22);z-index:6;padding:4px 12px}
 .rs{padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .rs:last-child{border:0}
 .rs span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -365,6 +365,16 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:2px}
 .dots i{width:6px;height:6px;border-radius:50%}
 #qk-mic.on{background:var(--danger);color:#fff}
+#cal,#agenda{padding-top:4px}
+.calh{flex-wrap:nowrap}.calh .ibtn{flex:none}.calh .btn{flex:none;min-height:40px;padding:0 12px;font-size:13px}
+.calh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd{min-width:0;overflow:hidden}
+.top{flex-wrap:nowrap}.brand{flex:1 1 auto}.bt{min-width:0}.bt .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.icons{gap:6px;flex:none}.icons{gap:5px}.icons .ibtn{width:36px;height:36px}
+#btn-voice.on{background:var(--danger);color:#fff;border-color:var(--danger)}
+.vl{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:14px;cursor:pointer}.vl.no{color:var(--danger)}.vl small{display:block;color:var(--muted);font-size:12px}
+.tools{flex-wrap:wrap;align-items:center}
+.hist{position:static;margin-left:auto;flex:none;gap:6px}.hist button{width:38px;height:38px}.search{flex:1 1 130px}
 </style>
 
 <header class="top">
@@ -376,6 +386,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     <button id="btn-claude" class="ibtn" aria-label="Parler à Claude"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></button>
     <button id="btn-cal" class="ibtn" aria-label="Importer depuis le calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button id="btn-notes" class="ibtn" aria-label="Notes du téléphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></button>
+    <button id="btn-voice" class="ibtn" aria-label="Commande vocale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button id="btn-menu" class="ibtn" aria-label="Sauvegarde et corbeille"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
 </header>
@@ -386,6 +397,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     <button id="tab-agenda" role="tab" aria-selected="false">À venir <span id="cnt" class="badge" hidden></span></button>
     <button id="tab-cal" role="tab" aria-selected="false">Calendrier</button>
   </nav>
+  <div id="hist" class="hist"><button id="h-undo" type="button" aria-label="Annuler">↶</button><button id="h-redo" type="button" aria-label="Rétablir">↷</button></div>
   <label class="search"><input id="q" type="search" placeholder="Chercher…" aria-label="Chercher dans le Cerveau" autocomplete="off"></label>
 </div>
 
@@ -400,7 +412,6 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   <section id="agenda" class="agenda" aria-label="À venir" hidden></section>
   <section id="cal" class="agenda" aria-label="Calendrier" hidden></section>
   <section id="res" class="res" aria-label="Résultats de recherche" hidden></section>
-  <div id="hist" class="hist"><button id="h-undo" type="button" aria-label="Annuler">↶</button><button id="h-redo" type="button" aria-label="Rétablir">↷</button></div>
   <button id="quick" class="round fit quick" aria-label="Créer un neurone à la voix ou au texte libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div id="bin" class="bin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="lid"><path d="M4 7h16M9 7V4.5h6V7"/></g><path d="M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -505,7 +516,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     </div>
     <hr id="sep" class="sep">
     <div id="addlabel" class="addlabel">Nouvelle branche</div>
-    <div class="add">
+    <div id="addrow" class="add">
       <input id="c-title" type="text" placeholder="Nouveau neurone…" aria-label="Titre du nouveau neurone" autocomplete="off">
       <select id="c-kind" aria-label="Type du nouveau neurone">
         <option value="branch">Branche</option>
@@ -573,7 +584,23 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     <div class="actions"><button id="k-go" class="btn" type="button" disabled>Importer la sélection</button></div>
     <div id="k-msg" class="note" role="status"></div>
   </div>
+  <div id="p-voice" class="stack" hidden>
+    <div class="actions"><button id="vc-mic" class="btn" type="button">🎤 Écouter</button></div>
+    <div id="vc-live" class="note" role="status">Dis par exemple : « termine acheter du pain », « rdv dentiste jeudi à 14h », « supprime sport », « affiche le calendrier ».</div>
+    <div class="add" style="grid-template-columns:minmax(0,1fr) auto"><input id="vc-in" type="text" placeholder="…ou écris ta commande" autocomplete="off"><button id="vc-go" class="btn soft" type="button">Envoyer</button></div>
+    <div class="addlabel">Actions effectuées</div>
+    <div id="vc-log" class="stack" style="gap:6px;padding:0"></div>
+    <details class="note"><summary>Commandes possibles</summary>
+      Créer : « ajoute… », « rappelle-moi de… », ou directement la phrase (avec date, heure, répétition).<br>
+      « termine / rouvre X » · « supprime X » · « ouvre X » · « renomme X en Y » · « déplace X dans Y » · « reporte X à demain » · « ajoute la sous-tâche T à X » · « cherche texte » · « affiche le calendrier / à venir / le réseau / la corbeille / la sauvegarde » · « annule » · « rétablis ».
+    </details>
+  </div>
   <div id="p-menu" class="stack" hidden>
+    <div class="addlabel">Notifications</div>
+    <p class="note">Vérifie que les rappels arrivent sur ce téléphone, avec l’icône de l’appli.</p>
+    <div class="actions"><button id="nf-test" class="btn">Tester la notification</button><button id="nf-nt" class="btn soft">Tester ntfy (app fermée)</button></div>
+    <div id="nf-msg" class="note" role="status"></div>
+    <hr class="sep">
     <div class="addlabel">Sauvegarde</div>
     <p class="note">Exporte tout ton cerveau (neurones, notes, sous-tâches, répétitions, corbeille) dans un fichier. Les fichiers joints ne sont pas inclus.</p>
     <div class="actions"><button id="bk-exp" class="btn">Exporter</button><button id="bk-imp" class="btn soft">Restaurer…</button></div>
@@ -918,6 +945,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     if (!root && !n) { closeSheet(); return; }
     $('s-edit').hidden = root; $('actions').hidden = root; $('sep').hidden = root; $('tip').hidden = !root;
     $('crumb').textContent = root ? 'Cerveau' : pathOf(sel).join(' › ');
+    $('addlabel').hidden = !root; $('addrow').hidden = !root;
     $('addlabel').textContent = root ? 'Nouvelle branche du Cerveau' : 'Ajouter sous « ' + (n.title || 'Sans titre') + ' »';
     if (root) return;
     fill($('f-title'), n.title); fillNotes(n); fill($('f-date'), n.date); showTime(n.time);
@@ -1421,13 +1449,13 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   function cancelLink() { if (linkFrom !== null) { linkFrom = null; dirty = true; } }
 
   /* ---------- panneaux Claude et Notes ---------- */
-  function closePanel() { if (ctl) { try { ctl.abort(); } catch (e) {} } $('panel').hidden = true; }
+  function closePanel() { vStop(); if (ctl) { try { ctl.abort(); } catch (e) {} } $('panel').hidden = true; }
   function openPanel(mode) {
     closeSheet(); cancelLink();
     $('panel').hidden = false;
     $('p-claude').hidden = mode !== 'claude';
-    $('p-notes').hidden = mode !== 'notes'; $('p-cal').hidden = mode !== 'cal'; $('p-menu').hidden = mode !== 'menu'; $('p-quick').hidden = mode !== 'quick';
-    $('p-title').textContent = mode === 'claude' ? 'Claude · ton cerveau' : ({ cal: 'Importer le calendrier', menu: 'Sauvegarde et corbeille', quick: 'Neurone à la voix ou au texte' }[mode] || 'Notes du téléphone');
+    $('p-notes').hidden = mode !== 'notes'; $('p-cal').hidden = mode !== 'cal'; $('p-menu').hidden = mode !== 'menu'; $('p-quick').hidden = mode !== 'quick'; $('p-voice').hidden = mode !== 'voice';
+    $('p-title').textContent = mode === 'claude' ? 'Claude · ton cerveau' : ({ cal: 'Importer le calendrier', menu: 'Sauvegarde et corbeille', quick: 'Neurone à la voix ou au texte', voice: 'Commande vocale' }[mode] || 'Notes du téléphone');
     if (mode === 'cal') fillKParents();
     if (mode === 'menu') renderTrash();
     if (mode === 'notes') fillImportParents();
@@ -2090,7 +2118,11 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   async function notify(title, body) {
     var done = false;
     if (dsk && dsk.notification) { try { await dsk.notification.show({ body: (title + ' — ' + body).slice(0, 300) }); done = true; } catch (e) {} }
-    if (!done && window.Notification && Notification.permission === 'granted') { try { new Notification(title, { body: body }); done = true; } catch (e) {} }
+    if (!done && window.Notification && Notification.permission === 'granted') {
+      var opt = { body: body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'cerveau' };
+      try { var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) { await reg.showNotification(title, opt); done = true; } } catch (e) {}
+      if (!done) { try { new Notification(title, opt); done = true; } catch (e) {} }
+    }
     toast('🔔 ' + title + (body ? ' · ' + body : ''));
   }
   function dueMs(n) {
@@ -2597,7 +2629,8 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     toast('Code créé : abonne-toi à « ' + t + ' » dans l’app ntfy.');
   });
   async function ntPost(body) {
-    var r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(body), keepalive: true });
+    var ic = /^https?:/.test(location.href) ? new URL('icon-192.png', location.href).href : '';
+    var r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify(Object.assign(ic ? { icon: ic } : {}, body)), keepalive: true });
     if (!r.ok) throw new Error('ntfy');
     return r.json();
   }
@@ -3014,6 +3047,77 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
     $('qk-msg').textContent = ids.map(function (id) { var n = nodes.get(id); return '✓ ' + KIND_LABEL[n.kind] + ' : ' + n.title + (n.date ? ' (' + whenLabel(n) + (n.rec ? ' ↻' : '') + ')' : ''); }).join('\n');
     toast(ids.length + (ids.length > 1 ? ' neurones créés' : ' neurone créé'), 'Annuler', undo);
   });
+
+  /* ---------- test des notifications ---------- */
+  $('nf-test').addEventListener('click', async function () {
+    var m = $('nf-msg');
+    if (!window.Notification) { m.textContent = 'Ce navigateur ne gère pas les notifications système : les rappels s’affichent dans l’app ouverte.'; }
+    else {
+      if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+      m.textContent = Notification.permission === 'granted' ? 'Notification envoyée. Si rien n’apparaît, vérifie le mode Ne pas déranger.' : 'Notifications bloquées : autorise-les pour Cerveau dans les réglages du téléphone (sur iPhone, l’appli doit être ajoutée à l’écran d’accueil).';
+    }
+    notify('Cerveau', 'Test : les notifications fonctionnent.');
+  });
+  $('nf-nt').addEventListener('click', function () { if (!ntTopic()) { $('nf-msg').textContent = 'Crée d’abord un code ntfy dans la fiche d’une tâche (Me notifier > Même app fermée).'; return; } $('nt-test').click(); });
+
+
+  /* ---------- commande vocale ---------- */
+  var vRec = null, vOn = false, vLog = [];
+  function vAdd(ok, msg, id) { vLog.unshift({ ok: ok, m: msg, id: id || null, t: new Date() }); vLog = vLog.slice(0, 30); vRender(); if (id && nodes.has(id)) centerOn(id); }
+  function vRender() {
+    var L = $('vc-log'); L.textContent = '';
+    if (!vLog.length) L.appendChild(el('p', 'note', 'Rien pour l’instant.'));
+    vLog.forEach(function (e) {
+      var r = el('div', 'vl' + (e.ok ? '' : ' no')), b = el('div');
+      b.appendChild(document.createTextNode((e.ok ? '✓ ' : '✗ ') + e.m)); b.appendChild(el('small', '', pad(e.t.getHours()) + ':' + pad(e.t.getMinutes()) + (e.id ? ' · toucher pour ouvrir' : '')));
+      r.appendChild(b); if (e.id) r.addEventListener('click', function () { if (nodes.has(e.id)) { closePanel(); openSheet(e.id); } }); L.appendChild(r);
+    });
+  }
+  function vFind(q) {
+    var tk = fold(q).split(/\W+/).filter(function (w) { return w.length > 1 && !/^(le|la|les|un|une|de|du|des|mon|ma|mes|tache|neurone|note|memo|evenement|branche)$/.test(w); });
+    if (!tk.length) return null; var best = null, bs = 0;
+    nodes.forEach(function (n) { var ft = fold(n.title), c = tk.filter(function (w) { return ft.indexOf(w) >= 0; }).length / tk.length; c = c - ft.length / 5000 + (ft === tk.join(' ') ? 1 : 0); if (c > bs) { bs = c; best = n; } });
+    return bs >= 0.6 ? best : null;
+  }
+  function vRun(raw) {
+    raw = raw.trim().replace(/[.!?]+$/, ''); if (!raw) return;
+    var f = fold(raw), m, n, n2, T = function (x) { return '« ' + short(x.title) + ' »'; }, NF = function (q) { vAdd(false, 'Introuvable : « ' + q + ' »'); };
+    if (/^(annule|annuler|defais)\b/.test(f)) { undoS.length || histT ? (undo(), vAdd(true, 'Dernière action annulée')) : vAdd(false, 'Rien à annuler'); return; }
+    if (/^(retablis|retablir|refais)\b/.test(f)) { redoS.length ? (redo(), vAdd(true, 'Action rétablie')) : vAdd(false, 'Rien à rétablir'); return; }
+    if ((m = /^(?:affiche|montre|ouvre|va)\s+(?:sur |a |au )?(?:le |la |l')?(calendrier|a venir|agenda|reseau|corbeille|sauvegarde|menu)\s*$/.exec(f))) {
+      var w = m[1]; closePanel();
+      if (w === 'calendrier') setTab('cal'); else if (w === 'reseau') setTab('net'); else if (w === 'a venir' || w === 'agenda') setTab('agenda'); else openPanel('menu');
+      vAdd(true, 'Affichage : ' + w); return;
+    }
+    if ((m = /^(?:cherche|recherche|trouve)\s+(.+)/.exec(f))) { var q = raw.slice(raw.length - m[1].length); setTab('net'); $('q').value = q; qv = q; dirty = true; resOpen = true; renderRes(); indexDocs(); vAdd(true, 'Recherche : ' + q); return; }
+    if ((m = /^(?:supprime|supprimer|efface|jette)\s+(.+)/.exec(f))) { n = vFind(m[1]); if (!n || n.id === ROOT) return NF(m[1]); var t = T(n); trashNode(n.id, false); vAdd(true, t + ' mis à la corbeille'); return; }
+    if ((m = /^(?:termine|terminer|finis|coche|valide|marque(?: comme)?(?: fait| termine)?|j.ai (?:fini|termine))\s+(.+)/.exec(f))) { n = vFind(m[1]); if (!n) return NF(m[1]); if (n.done) { vAdd(false, T(n) + ' est déjà terminé', n.id); return; } toggleDone(n); afterChange(); vAdd(true, T(n) + (n.done ? ' terminé' : ' terminé · prochaine fois ' + whenLabel(n)), n.id); return; }
+    if ((m = /^(?:rouvre|rouvrir|decoche)\s+(.+)/.exec(f))) { n = vFind(m[1]); if (!n) return NF(m[1]); n.done = false; touch(n.id); afterChange(); vAdd(true, T(n) + ' rouvert', n.id); return; }
+    if ((m = /^renomme\s+(.+?)\s+en\s+(.+)/.exec(f))) { n = vFind(m[1]); if (!n) return NF(m[1]); var nt = raw.slice(raw.length - m[2].length); nt = nt.charAt(0).toUpperCase() + nt.slice(1); var o = T(n); n.title = nt; touch(n.id); afterChange(); vAdd(true, o + ' renommé en « ' + nt + ' »', n.id); return; }
+    if ((m = /^(?:reporte|decale|deplace|change)\s+(.+?)\s+(?:a|au|pour|en)\s+(.+)/.exec(f)) && parseOne(m[2]).date) { n = vFind(m[1]); if (!n) return NF(m[1]); var pd = parseOne(m[2]); n.date = pd.date; if (pd.time) n.time = pd.time; if (n.kind === 'branch' || n.kind === 'memo') n.kind = 'task'; touch(n.id); afterChange(); vAdd(true, T(n) + ' : ' + whenLabel(n), n.id); return; }
+    if ((m = /^(?:deplace|range|rattache|mets)\s+(.+?)\s+(?:dans|sous|vers|chez)\s+(.+)/.exec(f))) { n = vFind(m[1]); n2 = vFind(m[2]); if (!n) return NF(m[1]); if (!n2) return NF(m[2]); if (n.id === n2.id || descendants(n.id).indexOf(n2.id) >= 0) { vAdd(false, 'Déplacement impossible (boucle)'); return; } n.parent = n2.id; touch(n.id); afterChange(); vAdd(true, T(n) + ' déplacé sous ' + T(n2), n.id); return; }
+    if ((m = /^(?:ajoute|cree|mets)\s+(?:la |une )?sous[- ]?taches?\s+(.+?)\s+(?:a|sur|dans|pour)\s+(.+)/.exec(f))) { n = vFind(m[2]); if (!n) return NF(m[2]); var st = raw.slice(raw.indexOf(m[1].charAt(0) === ' ' ? '' : m[1].slice(0, 1), f.indexOf(m[1])), f.indexOf(m[1]) + m[1].length); st = raw.substr(f.indexOf(m[1]), m[1].length); n.subs = (n.subs || []).concat({ t: st.charAt(0).toUpperCase() + st.slice(1), d: false }); touch(n.id); afterChange(); vAdd(true, 'Sous-tâche « ' + st + ' » ajoutée à ' + T(n), n.id); return; }
+    if ((m = /^(?:ouvre|montre|affiche|va sur|va a|selectionne)\s+(.+)/.exec(f))) { n = vFind(m[1]); if (!n) return NF(m[1]); closePanel(); openSheet(n.id); vAdd(true, T(n) + ' ouvert', n.id); return; }
+    var body = raw, kind = null; m = /^(ajoute|cree|creer|nouvelle?|nouveau|note|rappelle[- ]moi)\s+(?:une?\s+)?(tache|evenement|memo|neurone|rappel)?\s*(?:de |que |:)?\s*/.exec(f);
+    if (m && m[0].length < raw.length) { body = raw.slice(m[0].length); kind = { tache: 'task', evenement: 'event', memo: 'memo', rappel: 'task' }[m[2]] || null; }
+    var ids = createFree(body); if (!ids.length) { vAdd(false, 'Je n’ai pas compris : « ' + raw + ' »'); return; }
+    ids.forEach(function (id) { var x = nodes.get(id); if (kind) { x.kind = kind; touch(id); } vAdd(true, 'Créé · ' + KIND_LABEL[x.kind] + ' ' + T(x) + (x.date ? ' (' + whenLabel(x) + (x.rec ? ' ↻' : '') + ')' : ''), id); });
+    afterChange();
+  }
+  function vStop() { vOn = false; $('btn-voice').classList.remove('on'); var b = $('vc-mic'); if (b) b.textContent = '🎤 Écouter'; if (vRec) { try { vRec.stop(); } catch (e) {} vRec = null; } }
+  function vStart() {
+    if (!SR) { $('vc-live').textContent = 'La dictée n’est pas disponible ici : écris ta commande ci-dessous ou utilise le micro du clavier.'; return; }
+    vOn = true; $('btn-voice').classList.add('on'); $('vc-mic').textContent = '⏹ Arrêter'; $('vc-live').textContent = 'Je t’écoute…';
+    var r = vRec = new SR(); r.lang = 'fr-FR'; r.interimResults = true; r.continuous = true;
+    r.onresult = function (e) { var live = ''; for (var i = e.resultIndex; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) { vRun(t); live = ''; } else live += t; } $('vc-live').textContent = live ? '« ' + live + ' »' : 'Je t’écoute…'; };
+    r.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { vOn = false; toast('Micro refusé : autorise-le pour Cerveau.'); } };
+    r.onend = function () { if (vOn && vRec === r) { try { r.start(); } catch (x) { vStop(); } } else vStop(); };
+    try { r.start(); } catch (e) { vStop(); }
+  }
+  $('btn-voice').addEventListener('click', function () { openPanel('voice'); vRender(); if (!vOn) vStart(); });
+  $('vc-mic').addEventListener('click', function () { vOn ? vStop() : vStart(); });
+  $('vc-go').addEventListener('click', function () { var i = $('vc-in'); vRun(i.value); i.value = ''; });
+  $('vc-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('vc-go').click(); } });
 
   /* ---------- démarrage ---------- */
   loadLocal(); loadTrash(); shadow = ser(); histRender();
